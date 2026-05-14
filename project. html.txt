@@ -1,0 +1,2255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Internix - Smart Local Internship & Placement Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #06b6d4;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1f2937;
+            --gray: #6b7280;
+            --light: #f9fafb;
+            --white: #ffffff;
+            --placement: #8b5cf6;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: white;
+            color: var(--dark);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: white;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.08);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .btn-login {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white !important;
+            padding: 0.5rem 1.5rem;
+            border-radius: 25px;
+            box-shadow: 0 4px 15px rgba(99,102,241,0.3);
+        }
+
+        .btn-admin {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white !important;
+            padding: 0.5rem 1.5rem;
+            border-radius: 25px;
+            box-shadow: 0 4px 15px rgba(239,68,68,0.3);
+        }
+
+        .btn-placement {
+            background: linear-gradient(135deg, var(--placement), #a78bfa);
+            color: white !important;
+            padding: 0.5rem 1.5rem;
+            border-radius: 25px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            min-height: calc(100vh - 200px);
+        }
+
+        .page {
+            display: none;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #f3f4f6, #e5e7eb);
+            border-radius: 30px;
+            padding: 4rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+            border: 1px solid #e5e7eb;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+        }
+
+        .opportunity-card, .placement-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border-left: 5px solid;
+            transition: all 0.3s;
+            position: relative;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border: 1px solid #e5e7eb;
+        }
+
+        .placement-card {
+            border-left-color: var(--placement);
+        }
+
+        .opportunity-card.eligible {
+            border-left-color: var(--success);
+        }
+
+        .opportunity-card.not-eligible {
+            border-left-color: var(--warning);
+        }
+
+        .opportunity-card.applied {
+            border-left-color: var(--primary);
+            background: #f0f9ff;
+        }
+
+        .match-score-circle {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            width: 70px;
+            height: 70px;
+        }
+
+        .course-card {
+            background: linear-gradient(135deg, #fef3c7, #fed7aa);
+            border-radius: 12px;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-left: 4px solid var(--warning);
+        }
+
+        .deadline-timer {
+            background: linear-gradient(135deg, var(--warning), #f97316);
+            color: white;
+            padding: 0.5rem;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            margin-top: 0.5rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin: 0.25rem;
+        }
+
+        .badge-success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-warning {
+            background: #fed7aa;
+            color: #92400e;
+        }
+
+        .badge-danger {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .badge-applied {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .badge-pending {
+            background: #fed7aa;
+            color: #92400e;
+        }
+
+        .badge-approved {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-rejected {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .badge-placement {
+            background: #ede9fe;
+            color: #5b21b6;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 0.5rem 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transition: width 0.5s ease;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(99,102,241,0.3);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(16,185,129,0.3);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(239,68,68,0.3);
+        }
+
+        .btn-placement-action {
+            background: linear-gradient(135deg, var(--placement), #a78bfa);
+            color: white;
+        }
+
+        .btn-placement-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(139,92,246,0.3);
+        }
+
+        .btn-applied {
+            background: #9ca3af;
+            color: white;
+            cursor: not-allowed;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            max-width: 550px;
+            width: 90%;
+            padding: 2rem;
+            max-height: 90%;
+            overflow-y: auto;
+        }
+
+        .alert {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            padding: 1rem;
+            border-radius: 10px;
+            background: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 3000;
+            animation: slideIn 0.3s;
+            border-left: 4px solid;
+        }
+
+        .alert-success {
+            border-left-color: var(--success);
+        }
+
+        .alert-error {
+            border-left-color: var(--danger);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 1rem;
+            background: linear-gradient(135deg, #f3f4f6, #e5e7eb);
+            border-radius: 12px;
+        }
+
+        .resume-upload-area {
+            border: 2px dashed #e5e7eb;
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            margin: 1rem 0;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .resume-upload-area:hover {
+            border-color: var(--primary);
+            background: #f9fafb;
+        }
+
+        .resume-info {
+            background: #f3f4f6;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .file-name {
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        .admin-table {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .admin-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .admin-table th, .admin-table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .admin-table th {
+            background: #f9fafb;
+            font-weight: 600;
+        }
+
+        .admin-table tr:hover {
+            background: #f9fafb;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .action-buttons button {
+            padding: 0.25rem 0.75rem;
+            font-size: 0.75rem;
+        }
+
+        .option-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .option-btn {
+            padding: 0.75rem 2rem;
+            font-size: 1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            border: none;
+        }
+
+        .option-internship {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+
+        .option-placement {
+            background: linear-gradient(135deg, var(--placement), #a78bfa);
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .nav-container {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .hero {
+                padding: 2rem;
+            }
+            
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .container {
+                padding: 1rem;
+            }
+        }
+
+        .footer {
+            background: var(--dark);
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 3rem;
+        }
+
+        .application-form, .course-enroll-form {
+            background: #f9fafb;
+            padding: 1rem;
+            border-radius: 10px;
+            margin: 1rem 0;
+        }
+
+        .course-suggestion-box {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-top: 1rem;
+            border: 1px solid #f59e0b;
+        }
+
+        .email-preview {
+            background: #f3f4f6;
+            padding: 1rem;
+            border-radius: 10px;
+            margin: 1rem 0;
+            font-family: monospace;
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+        }
+
+        .success-message-card {
+            background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            animation: bounce 0.5s ease;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .extracted-info-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1rem;
+            margin: 1rem 0;
+            text-align: left;
+            border: 1px solid #e5e7eb;
+        }
+
+        .placement-register-btn {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--placement), #a78bfa);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            text-decoration: none;
+            margin-top: 0.5rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .placement-register-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(139,92,246,0.3);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">Internix</div>
+            <div class="nav-links">
+                <a onclick="showPage('home')" class="active" id="nav-home">Home</a>
+                <a onclick="showPage('about')" id="nav-about">About</a>
+                <a onclick="showPage('howitworks')" id="nav-how">How It Works</a>
+                <a onclick="showPage('dashboard')" id="nav-dashboard" style="display:none;">Dashboard</a>
+                <a onclick="showPage('myprofile')" id="nav-myprofile" style="display:none;">My Profile</a>
+                <a onclick="showPage('applications')" id="nav-applications" style="display:none;">My Applications</a>
+                <a onclick="showPage('placements')" id="nav-placements" style="display:none;">Placements</a>
+                <a onclick="showPage('adminDashboard')" id="nav-admin-dashboard" style="display:none;">Admin Panel</a>
+                <a onclick="showPage('contact')" id="nav-contact">Contact</a>
+                <a onclick="showLoginSignup()" id="nav-login" class="btn-login">Student Login</a>
+                <a onclick="showAdminLogin()" id="nav-admin-login" class="btn-admin">Admin Login</a>
+                <a onclick="logout()" id="nav-logout" style="display:none;">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div id="home" class="page active">
+            <div class="hero">
+                <h1>Discover Local Internships & Placements Near You</h1>
+                <p style="font-size: 1.2rem; margin-bottom: 2rem;">Connect with local companies, boost your career with hands-on experience, and get placed!</p>
+                <button class="btn btn-primary" onclick="showLoginSignup()">Start Your Journey</button>
+            </div>
+            <div class="card-grid">
+                <div class="card">
+                    <h3>Local Opportunities</h3>
+                    <p>Discover internships from companies in Vandalur, Chennai, Bangalore, Mumbai, Hyderabad, and Kerala.</p>
+                </div>
+                <div class="card">
+                    <h3>Smart Matching System</h3>
+                    <p>Get personalized match scores. Score above 50%? Apply immediately! Below 50%? Get course recommendations!</p>
+                </div>
+                <div class="card">
+                    <h3>Placement Opportunities</h3>
+                    <p>Get direct placement links from top companies currently hiring freshers!</p>
+                </div>
+                <div class="card">
+                    <h3>Resume Upload</h3>
+                    <p>Upload your resume (PDF/DOC/TXT) for automatic skill extraction and profile filling!</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="about" class="page">
+            <div class="hero">
+                <h1>About Internix</h1>
+                <p>Connecting talented students with local internship and placement opportunities</p>
+            </div>
+            <div class="card">
+                <h3>Our Mission</h3>
+                <p>To bridge the gap between local businesses and talented students, providing hands-on experience and real-world exposure.</p>
+                <br>
+                <h3>How We Help You</h3>
+                <ul style="margin-left: 2rem; margin-top: 1rem;">
+                    <li><strong>50%+ Match Score:</strong> Apply immediately with simplified application form</li>
+                    <li><strong>Below 50%:</strong> Get detailed personalized course recommendations to improve your skills</li>
+                    <li><strong>Resume Upload:</strong> Upload your resume for automatic skill extraction</li>
+                    <li><strong>Placement Opportunities:</strong> Direct links to apply for jobs at top companies</li>
+                    <li>Focus on local companies and startups in your area</li>
+                    <li>Affordable stipends (₹1,000 - ₹3,000/month)</li>
+                    <li>Flexible durations (1-3 months)</li>
+                </ul>
+            </div>
+        </div>
+
+        <div id="howitworks" class="page">
+            <div class="hero">
+                <h1>How Internix Works</h1>
+                <p>Simple process to kickstart your career</p>
+            </div>
+            <div class="card-grid">
+                <div class="card">
+                    <h2>1. Create Profile</h2>
+                    <p>Sign up and complete your profile with CGPA, skills, and qualifications. Upload your resume!</p>
+                </div>
+                <div class="card">
+                    <h2>2. Choose Your Path</h2>
+                    <p>After resume upload, choose between Internships or Direct Placement opportunities!</p>
+                </div>
+                <div class="card">
+                    <h2>3. Apply or Enroll</h2>
+                    <p>Score 50% or more: Fill application form and get email confirmation. Score less than 50%: Enroll in recommended courses!</p>
+                </div>
+                <div class="card">
+                    <h2>4. Get Notified</h2>
+                    <p>Receive real email notifications for all your activities!</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="dashboard" class="page">
+            <h1 style="color: var(--dark); margin-bottom: 2rem;">Student Dashboard</h1>
+            <div id="dashboard-content"></div>
+        </div>
+
+        <div id="myprofile" class="page">
+            <h1 style="color: var(--dark); margin-bottom: 2rem;">My Profile</h1>
+            <div id="myprofile-content"></div>
+        </div>
+
+        <div id="applications" class="page">
+            <h1 style="color: var(--dark); margin-bottom: 2rem;">My Applications</h1>
+            <div id="applications-content"></div>
+        </div>
+
+        <div id="placements" class="page">
+            <h1 style="color: var(--dark); margin-bottom: 2rem;">Placement Opportunities</h1>
+            <div id="placements-content"></div>
+        </div>
+
+        <div id="adminDashboard" class="page">
+            <h1 style="color: var(--dark); margin-bottom: 2rem;">Admin Dashboard</h1>
+            <div id="admin-dashboard-content"></div>
+        </div>
+
+        <div id="contact" class="page">
+            <div class="hero">
+                <h1>Contact Us</h1>
+                <p>We would love to hear from you!</p>
+            </div>
+            <div class="card">
+                <form id="contactForm">
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" id="contactName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="contactEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Message</label>
+                        <textarea id="contactMessage" rows="5" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Send Message</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Form Modal -->
+    <div id="applicationFormModal" class="modal">
+        <div class="modal-content">
+            <h2>Internship Application Form</h2>
+            <div id="applicationFormContent"></div>
+        </div>
+    </div>
+
+    <!-- Course Enrollment Form Modal -->
+    <div id="courseEnrollModal" class="modal">
+        <div class="modal-content">
+            <h2>Course Enrollment Form</h2>
+            <div id="courseEnrollContent"></div>
+        </div>
+    </div>
+
+    <!-- Email Preview Modal -->
+    <div id="emailModal" class="modal">
+        <div class="modal-content">
+            <h2>Email Notification</h2>
+            <div id="emailContent"></div>
+            <button class="btn btn-primary" onclick="closeEmailModal()" style="margin-top: 1rem;">Close</button>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="applicationModal" class="modal">
+        <div class="modal-content">
+            <h2 id="modalTitle">Action Completed Successfully!</h2>
+            <div id="modalDetails"></div>
+            <button class="btn btn-primary" onclick="closeModal()" style="margin-top: 1rem;">Close</button>
+        </div>
+    </div>
+
+    <!-- Resume Upload Success Modal with Options -->
+    <div id="resumeUploadModal" class="modal">
+        <div class="modal-content">
+            <h2 style="color: var(--success); text-align: center;">🎉 Resume Uploaded Successfully!</h2>
+            <div id="resumeExtractedInfo"></div>
+            <div class="option-buttons">
+                <button class="option-btn option-internship" onclick="goToInternship()">📚 Internship & Courses</button>
+                <button class="option-btn option-placement" onclick="goToPlacement()">💼 Placement Opportunities</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Registration Modal -->
+    <div id="authModal" class="modal">
+        <div class="modal-content" style="max-width: 650px;">
+            <h2 id="authTitle">Create Your Account</h2>
+            <form id="authForm">
+                <!-- Personal Information -->
+                <div style="background: #f9fafb; border-radius: 15px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                    <h3 style="font-size: 1rem; margin-bottom: 1rem; color: var(--primary);">Personal Information</h3>
+                    <div class="form-group">
+                        <label>Full Name *</label>
+                        <input type="text" id="fullName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address *</label>
+                        <input type="email" id="emailAddress" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number *</label>
+                        <input type="tel" id="phoneNumber" placeholder="10 digit mobile number" required>
+                    </div>
+                </div>
+
+                <!-- Education Details -->
+                <div style="background: #f9fafb; border-radius: 15px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                    <h3 style="font-size: 1rem; margin-bottom: 1rem; color: var(--primary);">Education Details</h3>
+                    <div class="form-group">
+                        <label>Education Level (UG/PG) *</label>
+                        <select id="educationLevel" required>
+                            <option value="">Select Education Level</option>
+                            <option value="UG">UG - Under Graduate</option>
+                            <option value="PG">PG - Post Graduate</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Department / Course *</label>
+                        <select id="course" required>
+                            <option value="">Select Department / Course</option>
+                            <optgroup label="Engineering Courses (UG)">
+                                <option value="B.Tech Computer Science Engineering">B.Tech Computer Science Engineering</option>
+                                <option value="B.Tech Artificial Intelligence & Data Science">B.Tech Artificial Intelligence & Data Science</option>
+                                <option value="B.Tech Information Technology">B.Tech Information Technology</option>
+                                <option value="B.Tech Electronics & Communication Engineering">B.Tech Electronics & Communication Engineering</option>
+                                <option value="B.Tech Electrical & Electronics Engineering">B.Tech Electrical & Electronics Engineering</option>
+                                <option value="B.Tech Mechanical Engineering">B.Tech Mechanical Engineering</option>
+                                <option value="B.Tech Civil Engineering">B.Tech Civil Engineering</option>
+                            </optgroup>
+                            <optgroup label="Computer Applications (UG)">
+                                <option value="BCA">BCA - Bachelor of Computer Applications</option>
+                                <option value="BCA Data Science">BCA Data Science</option>
+                                <option value="BCA Artificial Intelligence">BCA Artificial Intelligence</option>
+                            </optgroup>
+                            <optgroup label="Management Courses (UG)">
+                                <option value="BBA">BBA - Bachelor of Business Administration</option>
+                                <option value="B.Com Computer Applications">B.Com Computer Applications</option>
+                            </optgroup>
+                            <optgroup label="Post Graduate Courses (PG)">
+                                <option value="MCA">MCA - Master of Computer Applications</option>
+                                <option value="M.Sc Computer Science">M.Sc Computer Science</option>
+                                <option value="MBA">MBA - Master of Business Administration</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Year of Study *</label>
+                        <select id="year" required>
+                            <option value="">Select Year</option>
+                            <option value="1st Year">1st Year</option>
+                            <option value="2nd Year">2nd Year</option>
+                            <option value="3rd Year">3rd Year</option>
+                            <option value="4th Year">4th Year</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Semester *</label>
+                        <select id="semester" required>
+                            <option value="">Select Semester</option>
+                            <option value="1st Semester">1st Semester</option>
+                            <option value="2nd Semester">2nd Semester</option>
+                            <option value="3rd Semester">3rd Semester</option>
+                            <option value="4th Semester">4th Semester</option>
+                            <option value="5th Semester">5th Semester</option>
+                            <option value="6th Semester">6th Semester</option>
+                            <option value="7th Semester">7th Semester</option>
+                            <option value="8th Semester">8th Semester</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>College Name *</label>
+                        <input type="text" id="collegeName" required>
+                    </div>
+                    <div class="form-group" id="cgpaField">
+                        <label>CGPA (Based on Completed Year) *</label>
+                        <input type="number" id="cgpa" step="0.01" min="0" max="10" placeholder="Enter your CGPA" required>
+                        <small style="color: #6b7280; font-size: 0.75rem;">Please enter your CGPA based on the year you have completed</small>
+                    </div>
+                </div>
+
+                <!-- Account Security -->
+                <div style="background: #f9fafb; border-radius: 15px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                    <h3 style="font-size: 1rem; margin-bottom: 1rem; color: var(--primary);">Account Security</h3>
+                    <div class="form-group">
+                        <label>Create Password *</label>
+                        <input type="password" id="password" placeholder="Minimum 6 characters" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Confirm Password *</label>
+                        <input type="password" id="confirmPassword" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Register & Continue</button>
+                <p style="text-align: center; margin-top: 1rem;">
+                    Already have an account? <a href="#" onclick="toggleToLogin()">Login here</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Student Login Modal -->
+    <div id="loginOnlyModal" class="modal">
+        <div class="modal-content">
+            <h2 style="text-align: center; margin-bottom: 1.5rem;">Student Login</h2>
+            <form id="loginOnlyForm">
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="loginOnlyEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="loginOnlyPassword" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Login</button>
+                <p style="text-align: center; margin-top: 1rem;">
+                    Don't have an account? <a href="#" onclick="toggleToRegister()">Register here</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Login Modal -->
+    <div id="adminLoginModal" class="modal">
+        <div class="modal-content">
+            <h2 style="text-align: center; margin-bottom: 1.5rem;">Admin Login</h2>
+            <form id="adminLoginForm">
+                <div class="form-group">
+                    <label>Admin Email</label>
+                    <input type="email" id="adminEmail" value="admin@internix.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Admin Password</label>
+                    <input type="password" id="adminPassword" placeholder="Enter admin password" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Admin Login</button>
+            </form>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>&copy; 2024 Internix - Smart Local Internship & Placement Discovery Platform | Find Your Perfect Opportunity</p>
+    </footer>
+
+    <script>
+        // Data Storage
+        let currentUser = null;
+        let currentAdmin = null;
+        let students = JSON.parse(localStorage.getItem('students')) || [];
+        let applications = JSON.parse(localStorage.getItem('applications')) || [];
+        let enrolledCourses = JSON.parse(localStorage.getItem('enrolledCourses')) || [];
+        let placementApplications = JSON.parse(localStorage.getItem('placementApplications')) || [];
+
+        // Admin credentials
+        const adminCredentials = {
+            email: "admin@internix.com",
+            password: "admin123"
+        };
+
+        // ========== PLACEMENT OPPORTUNITIES (6+ COMPANIES) ==========
+        const placementOpportunities = [
+            {
+                id: 1,
+                company: "iEnergizer",
+                position: "Customer Support Associate",
+                eligibility: "UG (Any Stream)",
+                salary: "Up to CTC ₹3.00 LPA",
+                benefits: "Rotational Day Shift, No Sales Targets, PF & ESI, High career growth opportunities",
+                workingDays: "6 days a week with 1 rotational week off",
+                registrationLink: "https://forms.gle/SMCiQ27t2sKryaf2A",
+                deadline: "2026-05-11",
+                languageRequired: "English + Kannada/Malayalam/Hindi/Sinhala (any one regional language)"
+            },
+            {
+                id: 2,
+                company: "TCS",
+                position: "Assistant System Engineer",
+                eligibility: "B.Tech/BE/MCA/M.Sc (60% throughout)",
+                salary: "CTC ₹3.6 - ₹4.5 LPA",
+                benefits: "Medical Insurance, Travel Allowance, Work from Home options",
+                workingDays: "5 days a week",
+                registrationLink: "https://forms.gle/tcs-campus-hiring-2026",
+                deadline: "2026-05-15",
+                languageRequired: "English proficiency required"
+            },
+            {
+                id: 3,
+                company: "Infosys",
+                position: "System Engineer",
+                eligibility: "B.Tech/BE/BCA/MCA (65%+ in academics)",
+                salary: "CTC ₹3.8 LPA",
+                benefits: "Health Insurance, Performance Bonus, Learning Credits",
+                workingDays: "5 days a week",
+                registrationLink: "https://forms.gle/infosys-hiring-2026",
+                deadline: "2026-05-18",
+                languageRequired: "Good communication skills in English"
+            },
+            {
+                id: 4,
+                company: "Wipro",
+                position: "Project Engineer",
+                eligibility: "B.Tech/BE (2024, 2025, 2026 batches)",
+                salary: "CTC ₹3.5 LPA",
+                benefits: "Life Insurance, Paid Time Off, Training Programs",
+                workingDays: "5 days a week",
+                registrationLink: "https://forms.gle/wipro-campus-drive",
+                deadline: "2026-05-20",
+                languageRequired: "English and any regional language"
+            },
+            {
+                id: 5,
+                company: "HCL Technologies",
+                position: "Graduate Engineer Trainee",
+                eligibility: "B.Tech/BE (CSE, IT, ECE, EEE)",
+                salary: "CTC ₹3.4 LPA",
+                benefits: "Transportation, Meal Coupons, Health Insurance",
+                workingDays: "5 days a week",
+                registrationLink: "https://forms.gle/hcl-hiring-2026",
+                deadline: "2026-05-22",
+                languageRequired: "English fluency required"
+            },
+            {
+                id: 6,
+                company: "Amazon",
+                position: "Customer Service Associate",
+                eligibility: "Any Graduate (2024, 2025, 2026)",
+                salary: "CTC ₹2.5 - ₹3.2 LPA",
+                benefits: "Night Shift Allowance, Health Benefits, Employee Discounts",
+                workingDays: "6 days a week (Rotational offs)",
+                registrationLink: "https://forms.gle/amazon-hiring-2026",
+                deadline: "2026-05-25",
+                languageRequired: "English + Hindi/Tamil/Telugu/Kannada/Malayalam"
+            },
+            {
+                id: 7,
+                company: "Cognizant",
+                position: "Programmer Analyst Trainee",
+                eligibility: "B.Tech/BE/BCA/B.Sc (60%+ aggregate)",
+                salary: "CTC ₹3.8 LPA",
+                benefits: "Medical Insurance, Retirement Benefits, Paid Leaves",
+                workingDays: "5 days a week",
+                registrationLink: "https://forms.gle/cognizant-genc-hiring",
+                deadline: "2026-05-28",
+                languageRequired: "Strong communication skills"
+            },
+            {
+                id: 8,
+                company: "Tech Mahindra",
+                position: "Associate Software Engineer",
+                eligibility: "B.Tech/BE/MCA (2024-2026 batches)",
+                salary: "CTC ₹3.2 LPA",
+                benefits: "Work from Home, Performance Bonus, Training",
+                workingDays: "5 days a week",
+                registrationLink: "https://forms.gle/techm-hiring-2026",
+                deadline: "2026-06-01",
+                languageRequired: "English proficiency"
+            }
+        ];
+
+        // Email sending function
+        function sendEmailNotification(to, subject, body, type) {
+            const emailHTML = `
+                <div class="email-preview">
+                    <p><strong>From:</strong> notifications@internix.com</p>
+                    <p><strong>To:</strong> ${to}</p>
+                    <p><strong>Subject:</strong> ${subject}</p>
+                    <p><strong>Sent:</strong> ${new Date().toLocaleString()}</p>
+                    <hr>
+                    <p>${body.replace(/\n/g, '<br>')}</p>
+                    <hr>
+                    <p style="color: #6b7280; font-size: 0.8rem;">This is a simulated email. In production, this would be sent to your actual email address.</p>
+                </div>
+            `;
+            document.getElementById('emailContent').innerHTML = emailHTML;
+            document.getElementById('emailModal').style.display = 'flex';
+            showAlert(`Email sent to ${to}: ${subject}`, 'success');
+        }
+
+        // ========== RESUME UPLOAD HANDLER WITH REGISTRATION DATA ==========
+        function handleResumeUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const allowedTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/plain'];
+            const maxSize = 5 * 1024 * 1024;
+            
+            if (!allowedTypes.includes(file.type) && file.type !== 'text/plain') {
+                showAlert('Please upload PDF, DOC, DOCX, or TXT files only', 'error');
+                return;
+            }
+            
+            if (file.size > maxSize) {
+                showAlert('File size should be less than 5MB', 'error');
+                return;
+            }
+            
+            const resumeInfo = {
+                name: file.name,
+                size: (file.size / 1024).toFixed(2) + ' KB',
+                type: file.type,
+                uploadDate: new Date().toLocaleString()
+            };
+            
+            // Parse resume for additional skills (optional)
+            parseResumeFile(file, function(extractedData) {
+                if (currentUser.profile) {
+                    // Merge existing skills with resume extracted skills
+                    const existingSkills = currentUser.profile.skills || [];
+                    const newSkills = [...new Set([...existingSkills, ...extractedData.skills])];
+                    currentUser.profile.skills = newSkills;
+                    currentUser.profile.resume = resumeInfo;
+                } else {
+                    currentUser.profile = {
+                        cgpa: currentUser.cgpa || 7.0,
+                        skills: extractedData.skills,
+                        qualifications: currentUser.course || "Bachelor's Degree",
+                        preferredLocation: "Chennai",
+                        resume: resumeInfo
+                    };
+                }
+                
+                students = students.map(s => s.email === currentUser.email ? currentUser : s);
+                localStorage.setItem('students', JSON.stringify(students));
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                
+                updateResumeDisplay(resumeInfo);
+                
+                // Show Resume Upload Success Modal with extracted info from REGISTRATION FORM
+                showResumeUploadSuccessModal();
+                
+                showAlert('Resume uploaded successfully!', 'success');
+            });
+        }
+        
+        // Show Resume Upload Success Modal with proper student data from registration
+        function showResumeUploadSuccessModal() {
+            // Get student data from registration form (not from resume)
+            const studentName = currentUser.name || "Student";
+            const pursuingDegree = currentUser.course || "Not specified";
+            const currentCGPA = currentUser.profile?.cgpa || currentUser.cgpa || "Not specified";
+            const skills = currentUser.profile?.skills || [];
+            const skillsText = skills.length > 0 ? skills.join(', ') : "No skills added yet";
+            
+            const extractedInfoHTML = `
+                <div class="extracted-info-card">
+                    <h3 style="color: var(--primary); margin-bottom: 1rem;">📋 Your Profile Information</h3>
+                    <p><strong>👤 Student Name:</strong> ${studentName}</p>
+                    <p><strong>🎓 Pursuing Degree:</strong> ${pursuingDegree}</p>
+                    <p><strong>📊 Current CGPA:</strong> ${currentCGPA}</p>
+                    <p><strong>⚡ Skills:</strong> ${skillsText}</p>
+                    <p><strong>📄 Resume:</strong> ${currentUser.profile?.resume?.name || 'Uploaded'}</p>
+                </div>
+                <p style="text-align: center; margin-top: 1rem; color: var(--success); font-weight: 600;">✅ Resume processed successfully! Choose your path below:</p>
+            `;
+            
+            document.getElementById('resumeExtractedInfo').innerHTML = extractedInfoHTML;
+            document.getElementById('resumeUploadModal').style.display = 'flex';
+        }
+        
+        function goToInternship() {
+            document.getElementById('resumeUploadModal').style.display = 'none';
+            showPage('dashboard');
+            renderDashboard();
+            showAlert("You're now in Internship & Courses section! Explore opportunities below.", 'success');
+        }
+        
+        function goToPlacement() {
+            document.getElementById('resumeUploadModal').style.display = 'none';
+            showPage('placements');
+            renderPlacements();
+            showAlert("You're now in Placement Opportunities section! Check out companies hiring now.", 'success');
+        }
+        
+        function renderPlacements() {
+            const placementsHTML = `
+                <div class="card">
+                    <h3>🔥 Current Placement Drive (2024-2026 Batches)</h3>
+                    <p>Greetings from the Career Development Centre! We are pleased to share the campus hiring details below.</p>
+                </div>
+                <div class="card-grid">
+                    ${placementOpportunities.map(company => `
+                        <div class="placement-card">
+                            <h3>🏢 ${company.company}</h3>
+                            <p><strong>Position:</strong> ${company.position}</p>
+                            <p><strong>Eligibility:</strong> ${company.eligibility}</p>
+                            <p><strong>Salary:</strong> ${company.salary}</p>
+                            <p><strong>Benefits:</strong> ${company.benefits}</p>
+                            <p><strong>Working Days:</strong> ${company.workingDays}</p>
+                            <p><strong>Language Required:</strong> ${company.languageRequired}</p>
+                            <p><strong>Registration Deadline:</strong> ${new Date(company.deadline).toLocaleDateString('en-IN')}</p>
+                            <a href="${company.registrationLink}" target="_blank" class="placement-register-btn">📝 Register Now via Google Form</a>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            document.getElementById('placements-content').innerHTML = placementsHTML;
+        }
+        
+        function parseResumeFile(file, callback) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const content = e.target.result;
+                const text = typeof content === 'string' ? content : '';
+                
+                const skillKeywords = [
+                    'JavaScript', 'Python', 'Java', 'React', 'Angular', 'Vue', 'Node.js', 'HTML', 'CSS', 
+                    'SQL', 'MongoDB', 'Django', 'Flask', 'Git', 'Machine Learning', 'Data Science', 'UI/UX', 
+                    'Figma', 'Photoshop', 'Content Writing', 'SEO', 'Digital Marketing', 'C++', 'C#', 'PHP'
+                ];
+                const foundSkills = [];
+                const lowerText = text.toLowerCase();
+                for (let skill of skillKeywords) {
+                    if (lowerText.includes(skill.toLowerCase())) {
+                        foundSkills.push(skill);
+                    }
+                }
+                const extractedSkills = foundSkills.length > 0 ? foundSkills : ['Communication', 'Teamwork', 'Problem Solving'];
+                
+                callback({
+                    skills: extractedSkills,
+                    name: "Student"
+                });
+            };
+            reader.readAsText(file);
+        }
+        
+        function updateResumeDisplay(resumeInfo) {
+            const resumeDisplay = document.getElementById('resumeDisplay');
+            if (resumeDisplay) {
+                resumeDisplay.innerHTML = `
+                    <div class="resume-info">
+                        <div>
+                            <strong>${resumeInfo.name}</strong><br>
+                            <small>Size: ${resumeInfo.size} | Uploaded: ${resumeInfo.uploadDate}</small>
+                        </div>
+                        <button class="btn btn-outline" onclick="removeResume()" style="padding: 0.5rem 1rem;">Remove</button>
+                    </div>
+                `;
+            }
+        }
+        
+        function removeResume() {
+            if (currentUser.profile) {
+                delete currentUser.profile.resume;
+                students = students.map(s => s.email === currentUser.email ? currentUser : s);
+                localStorage.setItem('students', JSON.stringify(students));
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                
+                const resumeDisplay = document.getElementById('resumeDisplay');
+                if (resumeDisplay) {
+                    resumeDisplay.innerHTML = `
+                        <div class="resume-upload-area" onclick="document.getElementById('resumeFileInput').click()">
+                            <p>Click here to upload your resume</p>
+                            <p style="font-size: 0.8rem; color: #6b7280;">Supports PDF, DOC, DOCX, TXT (Max 5MB)</p>
+                        </div>
+                        <input type="file" id="resumeFileInput" style="display:none" accept=".pdf,.doc,.docx,.txt" onchange="handleResumeUpload(event)">
+                    `;
+                }
+                
+                showAlert('Resume removed successfully', 'success');
+                renderDashboard();
+                renderMyProfile();
+            }
+        }
+
+        // ========== LOCAL INTERNSHIPS DATABASE ==========
+        const opportunities = [
+            {
+                id: 1, title: "Web Development Intern", company: "TechSolutions India",
+                location: "Vandalur, Chennai", skills: ["HTML/CSS", "JavaScript", "React"],
+                qualifications: "Any Graduate", minCGPA: 6.5, stipend: "₹2,500/month",
+                duration: "2 months", venue: "TechSolutions, Vandalur Main Road, Chennai",
+                interviewDate: "2024-06-10", type: "Local Startup"
+            },
+            {
+                id: 2, title: "Digital Marketing Intern", company: "Social Media Masters",
+                location: "Chennai, Tamil Nadu", skills: ["Social Media", "Content Writing", "SEO"],
+                qualifications: "Any Graduate", minCGPA: 6.0, stipend: "₹1,500/month",
+                duration: "1.5 months", venue: "Anna Nagar, Chennai",
+                interviewDate: "2024-06-12", type: "Marketing Agency"
+            },
+            {
+                id: 3, title: "Python Developer Intern", company: "CodeCraft Studios",
+                location: "Tambaram, Chennai", skills: ["Python", "Django", "SQL"],
+                qualifications: "B.Tech/MCA", minCGPA: 7.0, stipend: "₹3,000/month",
+                duration: "3 months", venue: "Tambaram East, Chennai",
+                interviewDate: "2024-06-15", type: "Tech Startup"
+            },
+            {
+                id: 4, title: "UI/UX Design Intern", company: "CreativePixels",
+                location: "Whitefield, Bangalore", skills: ["UI/UX", "Figma", "Adobe XD"],
+                qualifications: "Design/Any Graduate", minCGPA: 6.5, stipend: "₹2,800/month",
+                duration: "2 months", venue: "Whitefield, Bangalore",
+                interviewDate: "2024-06-18", type: "Design Studio"
+            },
+            {
+                id: 5, title: "Data Analytics Intern", company: "DataViz Solutions",
+                location: "Indiranagar, Bangalore", skills: ["Python", "SQL", "Excel", "Power BI"],
+                qualifications: "B.Tech/MBA", minCGPA: 7.0, stipend: "₹3,000/month",
+                duration: "2.5 months", venue: "Indiranagar, Bangalore",
+                interviewDate: "2024-06-20", type: "Analytics Firm"
+            },
+            {
+                id: 6, title: "Content Writer Intern", company: "WriteRight Media",
+                location: "Andheri, Mumbai", skills: ["Content Writing", "Blogging", "Copywriting"],
+                qualifications: "Any Graduate", minCGPA: 6.0, stipend: "₹2,000/month",
+                duration: "1 month", venue: "Andheri East, Mumbai",
+                interviewDate: "2024-06-22", type: "Media Agency"
+            },
+            {
+                id: 7, title: "Full Stack Developer Intern", company: "WebWiz Technologies",
+                location: "Hitech City, Hyderabad", skills: ["JavaScript", "React", "Node.js", "MongoDB"],
+                qualifications: "B.Tech CS/IT", minCGPA: 7.0, stipend: "₹3,000/month",
+                duration: "3 months", venue: "Hitech City, Hyderabad",
+                interviewDate: "2024-06-28", type: "Tech Company"
+            },
+            {
+                id: 8, title: "Mobile App Developer Intern", company: "AppCraft Studio",
+                location: "Kochi, Kerala", skills: ["Flutter", "Dart", "Firebase"],
+                qualifications: "B.Tech/MCA", minCGPA: 7.0, stipend: "₹2,500/month",
+                duration: "2.5 months", venue: "Kochi, Kerala",
+                interviewDate: "2024-07-05", type: "App Development"
+            }
+        ];
+
+        // Course Database
+        const coursesDB = {
+            "HTML/CSS": { name: "HTML & CSS Complete Course", platform: "FreeCodeCamp", duration: "20 hours", deadlineDays: 25 },
+            "JavaScript": { name: "JavaScript Essentials", platform: "Udemy", duration: "30 hours", deadlineDays: 35 },
+            "React": { name: "React.js Masterclass", platform: "Coursera", duration: "40 hours", deadlineDays: 45 },
+            "Python": { name: "Python Programming", platform: "Coursera", duration: "35 hours", deadlineDays: 40 },
+            "Django": { name: "Django Framework", platform: "Udemy", duration: "35 hours", deadlineDays: 40 },
+            "SQL": { name: "SQL Database Management", platform: "W3Schools", duration: "25 hours", deadlineDays: 30 },
+            "SEO": { name: "SEO Fundamentals", platform: "HubSpot", duration: "20 hours", deadlineDays: 25 },
+            "UI/UX": { name: "UI/UX Design Principles", platform: "Coursera", duration: "30 hours", deadlineDays: 35 },
+            "Flutter": { name: "Flutter Development", platform: "Google", duration: "45 hours", deadlineDays: 50 },
+            "Node.js": { name: "Node.js Complete Guide", platform: "Udemy", duration: "40 hours", deadlineDays: 45 },
+            "MongoDB": { name: "MongoDB University", platform: "MongoDB", duration: "25 hours", deadlineDays: 30 },
+            "Excel": { name: "Microsoft Excel Advanced", platform: "Microsoft", duration: "40 hours", deadlineDays: 50 },
+            "Figma": { name: "Figma UI/UX Design", platform: "Udemy", duration: "25 hours", deadlineDays: 35 },
+            "Content Writing": { name: "Content Writing Masterclass", platform: "Udemy", duration: "20 hours", deadlineDays: 25 },
+            "Social Media": { name: "Social Media Marketing", platform: "HubSpot", duration: "25 hours", deadlineDays: 30 }
+        };
+
+        function calculateMatchScore(student, opportunity) {
+            if (!student || !student.profile) return 0;
+            
+            let totalScore = 0;
+            let weights = { cgpa: 30, skills: 50, qualification: 20 };
+            
+            if (student.profile.cgpa >= opportunity.minCGPA) {
+                totalScore += weights.cgpa;
+            } else {
+                totalScore += (student.profile.cgpa / opportunity.minCGPA) * weights.cgpa;
+            }
+            
+            const matchedSkills = opportunity.skills.filter(skill => 
+                student.profile.skills.some(s => s.toLowerCase() === skill.toLowerCase())
+            ).length;
+            const skillScore = (matchedSkills / opportunity.skills.length) * weights.skills;
+            totalScore += skillScore;
+            
+            const qualMatch = student.profile.qualifications?.toLowerCase().includes(opportunity.qualifications.toLowerCase()) ||
+                             opportunity.qualifications.toLowerCase().includes("any") ? weights.qualification : 0;
+            totalScore += qualMatch;
+            
+            const userApplications = applications.filter(a => a.studentEmail === student.email).length;
+            const applicationBonus = Math.min(userApplications * 3, 15);
+            totalScore += (totalScore * applicationBonus) / 100;
+            
+            return Math.min(totalScore, 100);
+        }
+
+        function hasApplied(student, opportunityId) {
+            return applications.some(a => a.studentEmail === student?.email && a.opportunityId === opportunityId);
+        }
+
+        function getDetailedCourseRecommendations(student, opportunity) {
+            if (!student?.profile?.skills) return [];
+            
+            const missingSkills = opportunity.skills.filter(skill => 
+                !student.profile.skills.some(s => s.toLowerCase() === skill.toLowerCase())
+            );
+            
+            return missingSkills.slice(0, 5).map(skill => {
+                const course = coursesDB[skill] || {
+                    name: `${skill} Fundamentals Course`,
+                    platform: "Recommended Platform",
+                    duration: "30 hours",
+                    deadlineDays: 40
+                };
+                const deadline = new Date();
+                deadline.setDate(deadline.getDate() + course.deadlineDays);
+                return {
+                    skill: skill, ...course,
+                    deadline: deadline.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }),
+                    daysLeft: course.deadlineDays
+                };
+            });
+        }
+
+        function renderDashboard() {
+            if (!currentUser || currentUser.role !== 'student') {
+                document.getElementById('dashboard-content').innerHTML = '<div class="card">Access denied. Student account required.</div>';
+                return;
+            }
+            
+            const student = currentUser;
+            const hasProfile = student.profile;
+            const hasResume = student.profile?.resume;
+            
+            let overallScore = 0;
+            if (hasProfile) {
+                opportunities.forEach(opp => { overallScore += calculateMatchScore(student, opp); });
+                overallScore /= opportunities.length;
+            }
+            
+            const userApplications = applications.filter(a => a.studentEmail === student.email);
+            const applicationBonus = Math.min(userApplications.length * 3, 15);
+            
+            const opportunitiesWithScores = opportunities.map(opp => ({
+                ...opp, matchScore: hasProfile ? calculateMatchScore(student, opp) : 0,
+                applied: hasProfile ? hasApplied(student, opp.id) : false,
+            })).sort((a, b) => b.matchScore - a.matchScore);
+            
+            const resumeHTML = hasResume ? `
+                <div id="resumeDisplay">
+                    <div class="resume-info">
+                        <div>
+                            <strong>${student.profile.resume.name}</strong><br>
+                            <small>Size: ${student.profile.resume.size} | Uploaded: ${student.profile.resume.uploadDate}</small>
+                        </div>
+                        <button class="btn btn-outline" onclick="removeResume()" style="padding: 0.5rem 1rem;">Remove</button>
+                    </div>
+                </div>
+            ` : `
+                <div id="resumeDisplay">
+                    <div class="resume-upload-area" onclick="document.getElementById('resumeFileInput').click()">
+                        <p>Click here to upload your resume</p>
+                        <p style="font-size: 0.8rem; color: #6b7280;">Supports PDF, DOC, DOCX, TXT (Max 5MB)</p>
+                    </div>
+                    <input type="file" id="resumeFileInput" style="display:none" accept=".pdf,.doc,.docx,.txt" onchange="handleResumeUpload(event)">
+                </div>
+            `;
+            
+            const dashboardHTML = `
+                <div class="card">
+                    <h2>Your Profile Score</h2>
+                    <div style="text-align: center;">
+                        <canvas id="overallScoreCanvas" width="200" height="200" style="width: 200px; height: 200px;"></canvas>
+                        <div class="stats-grid">
+                            <div class="stat-card"><h4>CGPA</h4><p style="font-size: 1.8rem; font-weight: bold;">${hasProfile ? student.profile.cgpa : 'N/A'}</p></div>
+                            <div class="stat-card"><h4>Skills</h4><p style="font-size: 1.8rem; font-weight: bold;">${hasProfile ? student.profile.skills.length : 0}</p></div>
+                            <div class="stat-card"><h4>Applications</h4><p style="font-size: 1.8rem; font-weight: bold;">${userApplications.length}</p></div>
+                            <div class="stat-card"><h4>Bonus</h4><p style="font-size: 1.8rem; font-weight: bold;">+${applicationBonus}%</p></div>
+                        </div>
+                        <p>Each application increases your score by 3% (max 15%)</p>
+                        <p style="color: var(--success);">Score 50% or more: Apply immediately!</p>
+                        <p style="color: var(--warning);">Score less than 50%: Get course recommendations!</p>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>Resume Upload</h3>
+                    ${resumeHTML}
+                    <p style="font-size: 0.8rem; color: #6b7280; margin-top: 0.5rem;">Upload your resume to get started!</p>
+                </div>
+                
+                <div class="card">
+                    <h3>Local Internship Opportunities</h3>
+                    <div id="recommendationsList">${opportunitiesWithScores.map(opp => renderOpportunityCard(opp, student)).join('')}</div>
+                </div>
+            `;
+            
+            document.getElementById('dashboard-content').innerHTML = dashboardHTML;
+            setTimeout(() => {
+                drawScoreCircle('overallScoreCanvas', overallScore);
+                opportunitiesWithScores.forEach(opp => drawScoreCircle(`scoreCanvas${opp.id}`, opp.matchScore, 70));
+            }, 100);
+        }
+        
+        function renderOpportunityCard(opp, student) {
+            const alreadyApplied = opp.applied;
+            const canApply = opp.matchScore >= 50;
+            
+            let buttonHtml = '';
+            let courseSuggestionHtml = '';
+            
+            if (alreadyApplied) {
+                buttonHtml = '<button class="btn btn-applied" disabled>✓ Already Applied</button>';
+            } else if (canApply) {
+                buttonHtml = `<button class="btn btn-success" onclick="showApplicationForm(${opp.id})">📝 Apply Now - ${opp.stipend}</button>`;
+            } else {
+                buttonHtml = `<button class="btn btn-primary" disabled style="opacity:0.6;">🎯 Need 50%+ (Current: ${Math.round(opp.matchScore)}%)</button>`;
+                
+                const courseRecs = getDetailedCourseRecommendations(student, opp);
+                if (courseRecs.length > 0) {
+                    courseSuggestionHtml = `<div class="course-suggestion-box">
+                        <h4 style="color: var(--warning);">📚 Recommended Courses to Reach 50%+</h4>
+                        <p>Your current match score is <strong>${Math.round(opp.matchScore)}%</strong>. Complete these courses to improve:</p>
+                        ${courseRecs.map(rec => `
+                            <div style="background: white; padding: 0.75rem; margin: 0.75rem 0; border-radius: 10px;">
+                                <strong>🎯 ${rec.skill}</strong><br>
+                                <strong>Course:</strong> ${rec.name}<br>
+                                <strong>Platform:</strong> ${rec.platform}<br>
+                                <strong>Duration:</strong> ${rec.duration}<br>
+                                <div class="deadline-timer">⏰ ${rec.daysLeft} days left<br>Complete by: ${rec.deadline}</div>
+                                <button class="btn btn-primary" style="margin-top: 0.5rem; width: 100%;" onclick="showCourseEnrollForm('${rec.name}', '${rec.skill}')">📖 Enroll Now</button>
+                            </div>
+                        `).join('')}
+                    </div>`;
+                }
+            }
+            
+            return `<div class="opportunity-card ${alreadyApplied ? 'applied' : (canApply ? 'eligible' : 'not-eligible')}"><div style="position: relative;"><h3>${opp.title}</h3><p>${opp.company} - ${opp.type}</p><div class="match-score-circle"><canvas id="scoreCanvas${opp.id}" width="70" height="70"></canvas></div></div><p><strong>Location:</strong> ${opp.location}</p><p><strong>Stipend:</strong> ${opp.stipend}</p><p><strong>Duration:</strong> ${opp.duration}</p><p><strong>Required CGPA:</strong> ${opp.minCGPA}+</p><div class="progress-bar"><div class="progress-fill" style="width: ${opp.matchScore}%"></div></div><p><strong>Match Score:</strong> ${Math.round(opp.matchScore)}% ${opp.matchScore >= 50 ? '✅ Eligible' : '🔴 Need Improvement'}</p>${courseSuggestionHtml}<div style="margin-top: 1rem;">${buttonHtml}</div></div>`;
+        }
+        
+        function drawScoreCircle(canvasId, score, size = 180) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+            
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            const centerX = size / 2;
+            const centerY = size / 2;
+            const radius = size / 2 - 10;
+            
+            ctx.clearRect(0, 0, size, size);
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
+            ctx.strokeStyle = '#e5e7eb';
+            ctx.lineWidth = 12;
+            ctx.stroke();
+            
+            const startAngle = -Math.PI / 2;
+            const endAngle = startAngle + (score / 100) * 2 * Math.PI;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+            
+            let color = score >= 70 ? '#10b981' : (score >= 50 ? '#f59e0b' : '#ef4444');
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 12;
+            ctx.stroke();
+            
+            ctx.font = `bold ${Math.floor(size * 0.2)}px Inter`;
+            ctx.fillStyle = '#1f2937';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(`${Math.round(score)}%`, centerX, centerY);
+        }
+
+        function showApplicationForm(opportunityId) {
+            const opp = opportunities.find(o => o.id === opportunityId);
+            if (!opp) return;
+            
+            const formHTML = `
+                <form id="applicationForm">
+                    <div class="application-form">
+                        <div class="form-group">
+                            <label>Full Name *</label>
+                            <input type="text" id="appFullName" value="${currentUser.name}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Email Address *</label>
+                            <input type="email" id="appEmail" value="${currentUser.email}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Phone Number *</label>
+                            <input type="tel" id="appPhone" placeholder="Enter your phone number" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Address *</label>
+                            <textarea id="appAddress" rows="3" placeholder="Enter your complete address" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Current College/University</label>
+                            <input type="text" id="appCollege" value="${currentUser.course || ''}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Current CGPA</label>
+                            <input type="number" id="appCGPA" step="0.1" value="${currentUser.profile?.cgpa || ''}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Why do you want this internship? *</label>
+                            <textarea id="appReason" rows="3" placeholder="Tell us why you're interested in this position" required></textarea>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                        <button type="submit" class="btn btn-success">Submit Application</button>
+                        <button type="button" class="btn" onclick="closeApplicationForm()">Cancel</button>
+                    </div>
+                </form>
+            `;
+            
+            document.getElementById('applicationFormContent').innerHTML = formHTML;
+            document.getElementById('applicationFormModal').style.display = 'flex';
+            window.currentApplyingOpportunity = opp;
+            
+            document.getElementById('applicationForm').onsubmit = function(e) {
+                e.preventDefault();
+                submitApplication(opp);
+            };
+        }
+        
+        function closeApplicationForm() {
+            document.getElementById('applicationFormModal').style.display = 'none';
+        }
+        
+        function submitApplication(opp) {
+            const fullName = document.getElementById('appFullName').value;
+            const email = document.getElementById('appEmail').value;
+            const phone = document.getElementById('appPhone').value;
+            const address = document.getElementById('appAddress').value;
+            const college = document.getElementById('appCollege').value;
+            const cgpa = parseFloat(document.getElementById('appCGPA').value);
+            const reason = document.getElementById('appReason').value;
+            
+            if (!fullName || !email || !phone || !address || !college || !cgpa || !reason) {
+                showAlert('Please fill all required fields', 'error');
+                return;
+            }
+            
+            if (currentUser.profile) {
+                currentUser.profile.cgpa = cgpa;
+                currentUser.profile.qualifications = college;
+            }
+            currentUser.name = fullName;
+            
+            students = students.map(s => s.email === currentUser.email ? currentUser : s);
+            localStorage.setItem('students', JSON.stringify(students));
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            
+            const application = {
+                id: Date.now(), studentEmail: currentUser.email, studentName: fullName,
+                studentPhone: phone, studentAddress: address, opportunityId: opp.id,
+                title: opp.title, company: opp.company, location: opp.location,
+                duration: opp.duration, stipend: opp.stipend, venue: opp.venue,
+                interviewDate: opp.interviewDate, reportTime: "10:00 AM",
+                appliedDate: new Date().toLocaleString(), status: "Pending", reason: reason
+            };
+            
+            applications.push(application);
+            localStorage.setItem('applications', JSON.stringify(applications));
+            closeApplicationForm();
+            
+            const emailBody = `Dear ${fullName},
+
+Thank you for applying for the ${opp.title} position at ${opp.company}!
+
+Application Details:
+- Position: ${opp.title}
+- Company: ${opp.company}
+- Location: ${opp.location}
+- Duration: ${opp.duration}
+- Stipend: ${opp.stipend}
+- Applied on: ${application.appliedDate}
+- Status: Pending Review
+
+Important Dates:
+- Interview Date: ${opp.interviewDate}
+- Venue: ${opp.venue}
+- Report Time: 10:00 AM
+
+Best regards,
+HR Team, ${opp.company}`;
+
+            sendEmailNotification(email, `Application Confirmation: ${opp.title} at ${opp.company}`, emailBody, 'application');
+            
+            // Show clear success popup
+            const modalHTML = `
+                <div style="text-align: center;">
+                    <div style="background: #d1fae5; padding: 1.5rem; border-radius: 15px; margin: 1rem 0;">
+                        <div style="font-size: 3rem;">🎉</div>
+                        <p style="color: #065f46; font-size: 1.3rem; font-weight: 600; margin-top: 0.5rem;">INTERNSHIP APPLICATION SUBMITTED SUCCESSFULLY!</p>
+                    </div>
+                    <div class="extracted-info-card" style="text-align: left;">
+                        <p><strong>Position:</strong> ${opp.title} at ${opp.company}</p>
+                        <p><strong>Applied on:</strong> ${application.appliedDate}</p>
+                        <p><strong>Interview Date:</strong> ${opp.interviewDate}</p>
+                        <p><strong>Venue:</strong> ${opp.venue}</p>
+                        <p><strong>Status:</strong> Pending Review</p>
+                    </div>
+                    <p style="margin-top: 1rem;">✅ A confirmation email has been sent to ${email}</p>
+                    <p style="color: var(--success); font-weight: 600;">Good luck with your application!</p>
+                </div>
+            `;
+            document.getElementById('modalTitle').innerHTML = '✅ Application Submitted!';
+            document.getElementById('modalDetails').innerHTML = modalHTML;
+            document.getElementById('applicationModal').style.display = 'flex';
+            renderDashboard();
+            renderApplications();
+            showAlert(`✅ Application submitted for ${opp.title} at ${opp.company}!`, 'success');
+        }
+        
+        function showCourseEnrollForm(courseName, skillName) {
+            const formHTML = `
+                <form id="courseEnrollForm">
+                    <div class="course-enroll-form">
+                        <div class="form-group">
+                            <label>Full Name *</label>
+                            <input type="text" id="enrollFullName" value="${currentUser.name}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Email Address *</label>
+                            <input type="email" id="enrollEmail" value="${currentUser.email}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Phone Number *</label>
+                            <input type="tel" id="enrollPhone" placeholder="Enter your phone number" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Select Course to Enroll *</label>
+                            <select id="enrollCourseSelect" required>
+                                <option value="">Select a Course</option>
+                                <option value="Python Programming">Python Programming</option>
+                                <option value="JavaScript Essentials">JavaScript Essentials</option>
+                                <option value="React.js Masterclass">React.js Masterclass</option>
+                                <option value="HTML & CSS Complete Course">HTML & CSS Complete Course</option>
+                                <option value="SQL Database Management">SQL Database Management</option>
+                                <option value="Data Science Professional Certificate">Data Science Professional Certificate</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Why do you want to take this course? *</label>
+                            <textarea id="enrollReason" rows="3" placeholder="Tell us why you're interested in this course" required></textarea>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                        <button type="submit" class="btn btn-success">Enroll Now</button>
+                        <button type="button" class="btn" onclick="closeCourseEnrollForm()">Cancel</button>
+                    </div>
+                </form>
+            `;
+            
+            document.getElementById('courseEnrollContent').innerHTML = formHTML;
+            document.getElementById('courseEnrollModal').style.display = 'flex';
+            
+            if (courseName && courseName !== 'undefined') {
+                setTimeout(() => {
+                    const select = document.getElementById('enrollCourseSelect');
+                    if (select) {
+                        for (let i = 0; i < select.options.length; i++) {
+                            if (select.options[i].text.includes(courseName)) {
+                                select.selectedIndex = i;
+                                break;
+                            }
+                        }
+                    }
+                }, 100);
+            }
+            
+            document.getElementById('courseEnrollForm').onsubmit = function(e) {
+                e.preventDefault();
+                submitCourseEnrollment(courseName, skillName);
+            };
+        }
+        
+        function closeCourseEnrollForm() {
+            document.getElementById('courseEnrollModal').style.display = 'none';
+        }
+        
+        function submitCourseEnrollment(courseName, skillName) {
+            const fullName = document.getElementById('enrollFullName').value;
+            const email = document.getElementById('enrollEmail').value;
+            const phone = document.getElementById('enrollPhone').value;
+            const selectedCourse = document.getElementById('enrollCourseSelect').value;
+            const reason = document.getElementById('enrollReason').value;
+            
+            if (!fullName || !email || !phone || !selectedCourse || !reason) {
+                showAlert('Please fill all required fields', 'error');
+                return;
+            }
+            
+            const enrollment = {
+                id: Date.now(),
+                studentEmail: currentUser.email,
+                studentName: fullName,
+                studentPhone: phone,
+                courseName: selectedCourse,
+                skillName: skillName || selectedCourse,
+                reason: reason,
+                enrolledDate: new Date().toLocaleString(),
+                status: "Enrolled"
+            };
+            
+            enrolledCourses.push(enrollment);
+            localStorage.setItem('enrolledCourses', JSON.stringify(enrolledCourses));
+            closeCourseEnrollForm();
+            
+            const emailBody = `Dear ${fullName},
+
+Congratulations! You have successfully enrolled in "${selectedCourse}" to improve your ${skillName || selectedCourse} skills.
+
+Course Details:
+- Course: ${selectedCourse}
+- Enrollment Date: ${enrollment.enrolledDate}
+
+Best regards,
+Internix Learning Team`;
+
+            sendEmailNotification(email, `Course Enrollment Confirmation: ${selectedCourse}`, emailBody, 'course');
+            
+            // Show clear success popup for course enrollment
+            const modalHTML = `
+                <div style="text-align: center;">
+                    <div style="background: #d1fae5; padding: 1.5rem; border-radius: 15px; margin: 1rem 0;">
+                        <div style="font-size: 3rem;">📚✨</div>
+                        <p style="color: #065f46; font-size: 1.3rem; font-weight: 600; margin-top: 0.5rem;">COURSE ENROLLMENT SUCCESSFUL!</p>
+                    </div>
+                    <div class="extracted-info-card" style="text-align: left;">
+                        <p><strong>Course:</strong> ${selectedCourse}</p>
+                        <p><strong>Enrolled on:</strong> ${enrollment.enrolledDate}</p>
+                        <p><strong>Status:</strong> Enrolled - Start Learning!</p>
+                    </div>
+                    <p style="margin-top: 1rem;">✅ A confirmation email has been sent to ${email}</p>
+                    <p style="color: var(--warning); font-weight: 600;">Complete this course to improve your internship eligibility!</p>
+                </div>
+            `;
+            document.getElementById('modalTitle').innerHTML = '✅ Course Enrollment Successful!';
+            document.getElementById('modalDetails').innerHTML = modalHTML;
+            document.getElementById('applicationModal').style.display = 'flex';
+            renderDashboard();
+            showAlert(`✅ Enrolled in ${selectedCourse}! Check your email for details.`, 'success');
+        }
+        
+        function renderApplications() {
+            const userApps = applications.filter(a => a.studentEmail === currentUser?.email);
+            if (userApps.length === 0) {
+                document.getElementById('applications-content').innerHTML = `<div class="card"><p style="text-align: center;">No applications yet.</p><div style="text-align: center;"><button class="btn btn-primary" onclick="showPage('dashboard')">Browse Opportunities</button></div></div>`;
+                return;
+            }
+            
+            document.getElementById('applications-content').innerHTML = `<div class="card-grid">${userApps.map(app => `<div class="card"><h3>${app.title} at ${app.company}</h3><div class="badge ${app.status === 'Approved' ? 'badge-success' : (app.status === 'Rejected' ? 'badge-danger' : 'badge-warning')}">Status: ${app.status}</div><p><strong>Applied on:</strong> ${app.appliedDate}</p><p><strong>Interview:</strong> ${app.interviewDate}</p><p><strong>Venue:</strong> ${app.venue}</p></div>`).join('')}</div>`;
+        }
+
+        function renderMyProfile() {
+            if (!currentUser || currentUser.role !== 'student') {
+                document.getElementById('myprofile-content').innerHTML = '<div class="card">Please login to view your profile.</div>';
+                return;
+            }
+            
+            const profileHTML = `
+                <div class="card">
+                    <h3>Personal Information</h3>
+                    <div class="form-group"><label>Full Name</label><input type="text" id="profileFullName" value="${currentUser.name || ''}"></div>
+                    <div class="form-group"><label>Email Address</label><input type="email" id="profileEmail" value="${currentUser.email || ''}" readonly></div>
+                    <div class="form-group"><label>Phone Number</label><input type="tel" id="profilePhone" value="${currentUser.phone || ''}"></div>
+                </div>
+                
+                <div class="card">
+                    <h3>Education Details</h3>
+                    <div class="form-group"><label>Department / Course</label><input type="text" id="profileCourse" value="${currentUser.course || ''}"></div>
+                    <div class="form-group"><label>Year of Study</label><input type="text" id="profileYear" value="${currentUser.year || ''}"></div>
+                    <div class="form-group"><label>Semester</label><input type="text" id="profileSemester" value="${currentUser.semester || ''}"></div>
+                    <div class="form-group"><label>College Name</label><input type="text" id="profileCollege" value="${currentUser.collegeName || ''}"></div>
+                    <div class="form-group"><label>CGPA</label><input type="number" id="profileCGPA" step="0.01" min="0" max="10" value="${currentUser.profile?.cgpa || ''}"></div>
+                </div>
+                
+                <div class="card">
+                    <h3>Skills</h3>
+                    <div class="form-group"><label>Skills (comma separated)</label><input type="text" id="profileSkills" value="${currentUser.profile?.skills?.join(', ') || ''}"></div>
+                </div>
+                
+                <button class="btn btn-primary" onclick="updateMyProfile()">Update Profile</button>
+            `;
+            
+            document.getElementById('myprofile-content').innerHTML = profileHTML;
+        }
+        
+        function updateMyProfile() {
+            const name = document.getElementById('profileFullName').value;
+            const phone = document.getElementById('profilePhone').value;
+            const course = document.getElementById('profileCourse').value;
+            const year = document.getElementById('profileYear').value;
+            const semester = document.getElementById('profileSemester').value;
+            const collegeName = document.getElementById('profileCollege').value;
+            const cgpa = parseFloat(document.getElementById('profileCGPA').value);
+            const skills = document.getElementById('profileSkills').value.split(',').map(s => s.trim());
+            
+            if (!name || isNaN(cgpa)) {
+                showAlert('Please fill all required fields', 'error');
+                return;
+            }
+            
+            currentUser.name = name;
+            currentUser.phone = phone;
+            currentUser.course = course;
+            currentUser.year = year;
+            currentUser.semester = semester;
+            currentUser.collegeName = collegeName;
+            
+            if (currentUser.profile) {
+                currentUser.profile.cgpa = cgpa;
+                currentUser.profile.skills = skills;
+                currentUser.profile.qualifications = course;
+            } else {
+                currentUser.profile = { cgpa: cgpa, skills: skills, qualifications: course, preferredLocation: "" };
+            }
+            
+            students = students.map(s => s.email === currentUser.email ? currentUser : s);
+            localStorage.setItem('students', JSON.stringify(students));
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            
+            renderMyProfile();
+            renderDashboard();
+            showAlert('Profile updated successfully!', 'success');
+        }
+
+        function renderAdminDashboard() {
+            if (!currentAdmin) {
+                document.getElementById('admin-dashboard-content').innerHTML = '<div class="card">Access denied. Admin login required.</div>';
+                return;
+            }
+            
+            const pendingApplications = applications.filter(a => a.status === "Pending");
+            const approvedApplications = applications.filter(a => a.status === "Approved");
+            const totalStudents = students.filter(s => s.role === "student").length;
+            
+            const dashboardHTML = `
+                <div class="stats-grid">
+                    <div class="stat-card"><h4>Total Students</h4><p style="font-size: 2rem; font-weight: bold;">${totalStudents}</p></div>
+                    <div class="stat-card"><h4>Pending Applications</h4><p style="font-size: 2rem; font-weight: bold; color: var(--warning);">${pendingApplications.length}</p></div>
+                    <div class="stat-card"><h4>Approved Applications</h4><p style="font-size: 2rem; font-weight: bold; color: var(--success);">${approvedApplications.length}</p></div>
+                    <div class="stat-card"><h4>Total Applications</h4><p style="font-size: 2rem; font-weight: bold;">${applications.length}</p></div>
+                </div>
+                
+                <div class="card">
+                    <h3>Student Applications Management</h3>
+                    <div class="admin-table">
+                        <table>
+                            <thead><tr><th>Student Name</th><th>Email</th><th>Internship</th><th>Company</th><th>Applied Date</th><th>Status</th><th>Actions</th></tr></thead>
+                            <tbody>
+                                ${applications.length === 0 ? '<tr><td colspan="7" style="text-align: center;">No applications found</td></tr>' : applications.map(app => `
+                                    <tr>
+                                        <td>${app.studentName}</td>
+                                        <td>${app.studentEmail}</td>
+                                        <td>${app.title}</td>
+                                        <td>${app.company}</td>
+                                        <td>${app.appliedDate}</td>
+                                        <td><span class="badge ${app.status === 'Approved' ? 'badge-success' : (app.status === 'Rejected' ? 'badge-danger' : 'badge-warning')}">${app.status}</span></td>
+                                        <td class="action-buttons">
+                                            ${app.status === 'Pending' ? `
+                                                <button class="btn btn-success" style="padding: 0.25rem 0.5rem;" onclick="updateApplicationStatus(${app.id}, 'Approved')">Approve</button>
+                                                <button class="btn btn-danger" style="padding: 0.25rem 0.5rem;" onclick="updateApplicationStatus(${app.id}, 'Rejected')">Reject</button>
+                                            ` : '<span style="color: #6b7280;">Reviewed</span>'}
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('admin-dashboard-content').innerHTML = dashboardHTML;
+        }
+        
+        function updateApplicationStatus(applicationId, newStatus) {
+            const index = applications.findIndex(a => a.id === applicationId);
+            if (index !== -1) {
+                applications[index].status = newStatus;
+                localStorage.setItem('applications', JSON.stringify(applications));
+                
+                const app = applications[index];
+                const emailBody = `Dear ${app.studentName},
+
+Your application for "${app.title}" at ${app.company} has been ${newStatus.toLowerCase()}!
+
+${newStatus === 'Approved' ? `Please report for interview on ${app.interviewDate} at ${app.venue}.` : 'We encourage you to apply for other opportunities.'}
+
+Best regards,
+Internix Team`;
+
+                sendEmailNotification(app.studentEmail, `Application Update - ${newStatus}`, emailBody, 'status');
+                
+                showAlert(`Application ${newStatus.toLowerCase()} successfully!`, 'success');
+                renderAdminDashboard();
+                if (currentUser && currentUser.email === app.studentEmail) renderApplications();
+            }
+        }
+        
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            if (pageId === 'dashboard' && currentUser) renderDashboard();
+            if (pageId === 'myprofile' && currentUser) renderMyProfile();
+            if (pageId === 'applications' && currentUser) renderApplications();
+            if (pageId === 'placements' && currentUser) renderPlacements();
+            if (pageId === 'adminDashboard' && currentAdmin) renderAdminDashboard();
+        }
+        
+        function showLoginSignup() { 
+            document.getElementById('authModal').style.display = 'flex'; 
+            document.getElementById('loginOnlyModal').style.display = 'none';
+        }
+        
+        function showAdminLogin() {
+            document.getElementById('adminLoginModal').style.display = 'flex';
+        }
+        
+        function toggleToLogin() {
+            document.getElementById('authModal').style.display = 'none';
+            document.getElementById('loginOnlyModal').style.display = 'flex';
+        }
+        
+        function toggleToRegister() {
+            document.getElementById('authModal').style.display = 'flex';
+            document.getElementById('loginOnlyModal').style.display = 'none';
+        }
+        
+        function closeAuthModal() { 
+            document.getElementById('authModal').style.display = 'none'; 
+            document.getElementById('loginOnlyModal').style.display = 'none';
+            document.getElementById('adminLoginModal').style.display = 'none';
+        }
+        
+        function closeModal() { document.getElementById('applicationModal').style.display = 'none'; }
+        function closeEmailModal() { document.getElementById('emailModal').style.display = 'none'; }
+        
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.innerHTML = `<div style="display: flex; align-items: center; gap: 0.5rem;">${type === 'success' ? '✓' : '⚠️'} ${message}</div>`;
+            document.body.appendChild(alertDiv);
+            setTimeout(() => alertDiv.remove(), 4000);
+        }
+        
+        // Registration Form Submit
+        document.getElementById('authForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const fullName = document.getElementById('fullName').value;
+            const email = document.getElementById('emailAddress').value;
+            const phone = document.getElementById('phoneNumber').value;
+            const educationLevel = document.getElementById('educationLevel').value;
+            const course = document.getElementById('course').value;
+            const year = document.getElementById('year').value;
+            const semester = document.getElementById('semester').value;
+            const collegeName = document.getElementById('collegeName').value;
+            const cgpa = parseFloat(document.getElementById('cgpa').value);
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            if (password !== confirmPassword) {
+                showAlert('Passwords do not match', 'error');
+                return;
+            }
+            
+            if (students.some(s => s.email === email)) {
+                showAlert('Email already registered. Please login.', 'error');
+                return;
+            }
+            
+            const newUser = {
+                name: fullName,
+                email: email,
+                phone: phone,
+                educationLevel: educationLevel,
+                course: course,
+                year: year,
+                semester: semester,
+                collegeName: collegeName,
+                cgpa: cgpa,
+                profile: { cgpa: cgpa, skills: [], qualifications: course, preferredLocation: "" },
+                password: password,
+                role: "student"
+            };
+            
+            students.push(newUser);
+            localStorage.setItem('students', JSON.stringify(students));
+            currentUser = newUser;
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            
+            closeAuthModal();
+            showAlert(`Welcome ${fullName}! Registration successful!`, 'success');
+            
+            document.getElementById('nav-login').style.display = 'none';
+            document.getElementById('nav-admin-login').style.display = 'inline-block';
+            document.getElementById('nav-logout').style.display = 'inline-block';
+            document.getElementById('nav-dashboard').style.display = 'inline-block';
+            document.getElementById('nav-myprofile').style.display = 'inline-block';
+            document.getElementById('nav-applications').style.display = 'inline-block';
+            document.getElementById('nav-placements').style.display = 'inline-block';
+            document.getElementById('nav-admin-dashboard').style.display = 'none';
+            showPage('dashboard');
+            renderDashboard();
+            renderMyProfile();
+        });
+        
+        // Student Login Form Submit
+        document.getElementById('loginOnlyForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginOnlyEmail').value;
+            const password = document.getElementById('loginOnlyPassword').value;
+            
+            const user = students.find(s => s.email === email && s.password === password);
+            
+            if (user) {
+                currentUser = user;
+                currentAdmin = null;
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                localStorage.removeItem('currentAdmin');
+                closeAuthModal();
+                document.getElementById('nav-login').style.display = 'none';
+                document.getElementById('nav-admin-login').style.display = 'inline-block';
+                document.getElementById('nav-logout').style.display = 'inline-block';
+                document.getElementById('nav-dashboard').style.display = 'inline-block';
+                document.getElementById('nav-myprofile').style.display = 'inline-block';
+                document.getElementById('nav-applications').style.display = 'inline-block';
+                document.getElementById('nav-placements').style.display = 'inline-block';
+                document.getElementById('nav-admin-dashboard').style.display = 'none';
+                showPage('dashboard');
+                renderDashboard();
+                renderMyProfile();
+                showAlert(`Welcome back, ${currentUser.name}!`, 'success');
+            } else {
+                showAlert('Invalid email or password', 'error');
+            }
+        });
+        
+        // Admin Login Form Submit
+        document.getElementById('adminLoginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('adminEmail').value;
+            const password = document.getElementById('adminPassword').value;
+            
+            if (email === adminCredentials.email && password === adminCredentials.password) {
+                currentAdmin = { email: email, name: "Admin" };
+                currentUser = null;
+                localStorage.setItem('currentAdmin', JSON.stringify(currentAdmin));
+                localStorage.removeItem('currentUser');
+                closeAuthModal();
+                document.getElementById('nav-login').style.display = 'inline-block';
+                document.getElementById('nav-admin-login').style.display = 'none';
+                document.getElementById('nav-logout').style.display = 'inline-block';
+                document.getElementById('nav-dashboard').style.display = 'none';
+                document.getElementById('nav-myprofile').style.display = 'none';
+                document.getElementById('nav-applications').style.display = 'none';
+                document.getElementById('nav-placements').style.display = 'none';
+                document.getElementById('nav-admin-dashboard').style.display = 'inline-block';
+                showPage('adminDashboard');
+                renderAdminDashboard();
+                showAlert(`Welcome Admin!`, 'success');
+            } else {
+                showAlert('Invalid admin credentials', 'error');
+            }
+        });
+        
+        function logout() {
+            currentUser = null;
+            currentAdmin = null;
+            localStorage.removeItem('currentUser');
+            localStorage.removeItem('currentAdmin');
+            document.getElementById('nav-login').style.display = 'inline-block';
+            document.getElementById('nav-admin-login').style.display = 'inline-block';
+            document.getElementById('nav-logout').style.display = 'none';
+            document.getElementById('nav-dashboard').style.display = 'none';
+            document.getElementById('nav-myprofile').style.display = 'none';
+            document.getElementById('nav-applications').style.display = 'none';
+            document.getElementById('nav-placements').style.display = 'none';
+            document.getElementById('nav-admin-dashboard').style.display = 'none';
+            showPage('home');
+            showAlert('Logged out successfully', 'success');
+        }
+        
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            showAlert('Message sent!', 'success');
+            this.reset();
+        });
+        
+        if (!students.length) {
+            students.push({ name: "Demo Student", email: "student@example.com", password: "123456", role: "student", profile: { cgpa: 7.2, skills: ["JavaScript", "Python"], qualifications: "B.Tech" } });
+            localStorage.setItem('students', JSON.stringify(students));
+        }
+        
+        const savedUser = localStorage.getItem('currentUser');
+        const savedAdmin = localStorage.getItem('currentAdmin');
+        
+        if (savedAdmin) {
+            currentAdmin = JSON.parse(savedAdmin);
+            document.getElementById('nav-login').style.display = 'inline-block';
+            document.getElementById('nav-admin-login').style.display = 'none';
+            document.getElementById('nav-logout').style.display = 'inline-block';
+            document.getElementById('nav-dashboard').style.display = 'none';
+            document.getElementById('nav-myprofile').style.display = 'none';
+            document.getElementById('nav-applications').style.display = 'none';
+            document.getElementById('nav-placements').style.display = 'none';
+            document.getElementById('nav-admin-dashboard').style.display = 'inline-block';
+            showPage('adminDashboard');
+            renderAdminDashboard();
+        } else if (savedUser) {
+            currentUser = JSON.parse(savedUser);
+            document.getElementById('nav-login').style.display = 'none';
+            document.getElementById('nav-admin-login').style.display = 'inline-block';
+            document.getElementById('nav-logout').style.display = 'inline-block';
+            document.getElementById('nav-dashboard').style.display = 'inline-block';
+            document.getElementById('nav-myprofile').style.display = 'inline-block';
+            document.getElementById('nav-applications').style.display = 'inline-block';
+            document.getElementById('nav-placements').style.display = 'inline-block';
+            document.getElementById('nav-admin-dashboard').style.display = 'none';
+            showPage('dashboard');
+            renderDashboard();
+            renderMyProfile();
+        }
+    </script>
+</body>
+</html>
